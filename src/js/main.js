@@ -51,7 +51,7 @@ const getFontTextWidthAverage = (font) => {
     count++;
   }
 
-  return Math.floor(totalWidth / count);
+  return totalWidth / count;
 };
 
 const getStyle = (element, prop) =>
@@ -63,6 +63,52 @@ const getFontDescriptors = (element = document.body) => {
   const fontFamily = getStyle(element, 'font-family') || 'Times New Roman';
 
   return `${fontWeight} ${fontSize} ${fontFamily}`;
+};
+
+const MIN_FONT_SIZE = 5;
+const TARGET_LINES = 68;
+const TARGET_WIDTH_DIVISOR = 70;
+let cachedBaseFontSize = null;
+
+const getBaseFontSize = (element) => {
+  if (cachedBaseFontSize !== null) {
+    return cachedBaseFontSize;
+  }
+
+  const parsed = parseFloat(getStyle(element, 'font-size'));
+  cachedBaseFontSize = Number.isFinite(parsed) ? parsed : 12;
+  return cachedBaseFontSize;
+};
+
+/**
+ * Scales the portrait font size down on smaller screens so enough lines
+ * and characters render for the portrait image to stay clearly visible.
+ *
+ * @param {Object|null} dimensions
+ * Optional `{ width, height }` override for rotated layouts.
+ *
+ * @return {number} Applied font size in pixels
+ */
+export const applyResponsiveFontSize = (dimensions = null) => {
+  const textPortrait = document.getElementById('text');
+  if (!textPortrait) return 12;
+
+  const baseSize = getBaseFontSize(textPortrait);
+  const width = dimensions?.width ?? window.innerWidth;
+  const height = dimensions?.height ?? window.innerHeight;
+
+  const targetSize = Math.min(
+    baseSize,
+    height / TARGET_LINES,
+    width / TARGET_WIDTH_DIVISOR
+  );
+  const stepped = Math.round(targetSize * 2) / 2;
+  const fontSize = Math.max(MIN_FONT_SIZE, Math.min(baseSize, stepped));
+
+  textPortrait.style.fontSize = `${fontSize}px`;
+  textPortrait.style.lineHeight = `${fontSize}px`;
+
+  return fontSize;
 };
 
 /**
@@ -84,18 +130,17 @@ export const computeMaxChar = (percent = 100, dimensions = null) => {
   }
 
   const textPortrait = document.getElementById('text');
-  const fontSize = parseInt(
-    getStyle(textPortrait, 'font-size').match(/\d+/)[0]
-  );
+  const fontSize = parseFloat(getStyle(textPortrait, 'font-size')) || 12;
 
   const width = dimensions?.width ?? window.innerWidth;
   const height = dimensions?.height ?? window.innerHeight;
 
   const maxLineY = Math.ceil((height / fontSize) * (percent / 100));
-
-  const maxCharX = Math.floor(
-    width / (getFontTextWidthAverage(getFontDescriptors(textPortrait)) - 1)
+  const avgCharWidth = getFontTextWidthAverage(
+    getFontDescriptors(textPortrait)
   );
+  const effectiveCharWidth = Math.max(1, avgCharWidth * 0.85);
+  const maxCharX = Math.floor(width / effectiveCharWidth);
 
   return Math.ceil(maxCharX * maxLineY);
 };

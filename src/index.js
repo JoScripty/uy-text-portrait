@@ -3,7 +3,7 @@
  */
 
 import * as data from './config.json';
-import { computeMaxChar } from './js/main';
+import { applyResponsiveFontSize, computeMaxChar } from './js/main';
 import { initOrientationFlow } from './js/orientation';
 
 const textCount = data.text.length;
@@ -15,6 +15,7 @@ title.textContent = `${data.name} | CSS Text Portrait`;
 document.head.appendChild(title);
 
 const setText = (dimensions = null) => {
+  applyResponsiveFontSize(dimensions);
   const maxChar = computeMaxChar(100, dimensions);
 
   // apply correct repeat count to text
