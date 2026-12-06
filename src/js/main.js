@@ -73,23 +73,28 @@ const getFontDescriptors = (element = document.body) => {
  * An integer `1-100` representing the percentage of the screen
  * it should cover. Defaults to `100`.
  *
+ * @param {Object|null} dimensions
+ * Optional `{ width, height }` override for rotated layouts.
+ *
  * @return {number} Max characters allowed per device dimensions
  */
-export const computeMaxChar = (percent = 100) => {
-  if (percent < 1 || percent > 100) throw new Error('Invalid fill percentage!');
+export const computeMaxChar = (percent = 100, dimensions = null) => {
+  if (percent < 1 || percent > 100) {
+    throw new Error('Invalid fill percentage!');
+  }
 
   const textPortrait = document.getElementById('text');
   const fontSize = parseInt(
     getStyle(textPortrait, 'font-size').match(/\d+/)[0]
   );
 
-  const maxLineY = Math.floor(
-    (window.innerHeight / fontSize) * (percent / 100)
-  );
+  const width = dimensions?.width ?? window.innerWidth;
+  const height = dimensions?.height ?? window.innerHeight;
+
+  const maxLineY = Math.floor((height / fontSize) * (percent / 100));
 
   const maxCharX = Math.floor(
-    window.innerWidth /
-      (getFontTextWidthAverage(getFontDescriptors(textPortrait)) - 1)
+    width / (getFontTextWidthAverage(getFontDescriptors(textPortrait)) - 1)
   );
 
   return Math.ceil(maxCharX * maxLineY);
