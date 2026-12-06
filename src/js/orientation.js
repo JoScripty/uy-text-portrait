@@ -285,6 +285,10 @@ export const initOrientationFlow = ({ onLayoutChange }) => {
   exitRotateBtn.addEventListener('click', handleExitRotateClick);
   window.addEventListener('orientationchange', () => {
     window.setTimeout(syncState, 120);
+    window.setTimeout(syncState, 320);
+  });
+  window.screen?.orientation?.addEventListener?.('change', () => {
+    window.setTimeout(syncState, 120);
   });
 
   syncState();

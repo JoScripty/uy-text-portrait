@@ -91,7 +91,7 @@ export const computeMaxChar = (percent = 100, dimensions = null) => {
   const width = dimensions?.width ?? window.innerWidth;
   const height = dimensions?.height ?? window.innerHeight;
 
-  const maxLineY = Math.floor((height / fontSize) * (percent / 100));
+  const maxLineY = Math.ceil((height / fontSize) * (percent / 100));
 
   const maxCharX = Math.floor(
     width / (getFontTextWidthAverage(getFontDescriptors(textPortrait)) - 1)
